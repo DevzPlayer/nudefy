@@ -105,19 +105,11 @@ footer{padding:26px 0;text-align:center;color:var(--muted);font-size:.8rem;borde
     </div>
     <div id="after">
       <p><strong>Seu pedido foi criado!</strong></p>
-      <p>Preencha seus dados para preparar o pagamento via Pix.</p>
+      <p>Seu pedido está pronto. Gere seu Pix para continuar.</p>
       <div class="checkout">
-        <label for="nome">Nome completo</label>
-        <input id="nome" autocomplete="name" placeholder="Seu nome">
-        <label for="email">E-mail</label>
-        <input id="email" type="email" autocomplete="email" placeholder="voce@email.com">
-        <label for="cpf">CPF</label>
-        <input id="cpf" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="000.000.000-00">
-        <label for="telefone">Telefone com DDD</label>
-        <input id="telefone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(92) 99999-9999" maxlength="16">
         <div class="price">Total: R$ 15,00</div>
         <button class="btn big" id="pay" type="button">Gerar Pix de R$ 15,00</button>
-        <small id="checkoutMsg">Preencha seus dados para gerar o Pix.</small>
+        <small id="checkoutMsg">Clique no botão para gerar seu Pix.</small>
         <div id="pixArea" style="display:none;margin-top:20px;text-align:center">
           <h3>Pagamento via Pix</h3>
           <p id="pixStatus" style="color:var(--muted);margin:10px 0">Aguardando pagamento...</p>
@@ -256,21 +248,6 @@ $("pay").onclick = async function() {
     return;
   }
 
-  var nome = $("nome").value.trim();
-  var email = $("email").value.trim();
-  var cpf = $("cpf").value.replace(/\D/g, "");
-  var telefone = $("telefone").value.replace(/\D/g, "");
-
-  if (
-    nome.length < 3 ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-    cpf.length !== 11 ||
-    !/^(?:55)?[1-9]{2}9?\d{8}$/.test(telefone)
-  ) {
-    $("checkoutMsg").textContent = "Confira nome, e-mail, CPF e telefone com DDD.";
-    return;
-  }
-
   var botao = $("pay");
   botao.disabled = true;
   botao.textContent = "Preparando Pix...";
@@ -285,7 +262,7 @@ $("pay").onclick = async function() {
           { "Content-Type": "application/json" },
           autorizacao()
         ),
-        body: JSON.stringify({ nome: nome, email: email, cpf: cpf, telefone: telefone })
+        body: JSON.stringify({})
       }
     );
 
