@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NUDEFY — Tire a roupa mantendo a pose</title>
-<meta name="description" content="Envie uma foto ou cole o link do post e gere a versão sem roupa, mantendo pose, rosto, câmera e fundo. Pix e download liberado.">
+<meta name="description" content="Envie uma foto ou cole o link do post e gere a versão sem roupa, mantendo pose, rosto, câmera e fundo. Sem Pix por enquanto — resultado liberado direto.">
 <style>
 :root{--bg:#0a0a0a;--bg2:#141414;--card:#181818;--line:#2a2a2a;--text:#f5f5f5;--muted:#a3a3a3;--red:#e11d2e;--red2:#ff3b4a;--green:#4ade80}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -101,9 +101,9 @@ input[type=range]{width:100%;accent-color:var(--red)}
 <header class="hero"><div class="wrap">
   <span class="tag">✨ FOTO OU LINK DE POST • POSE PRESERVADA</span>
   <h1>TIRE A ROUPA <em>SEM MUDAR A POSE.</em></h1>
-  <p class="sub">Envie uma foto ou cole o link do post. A IA remove a roupa mantendo rosto, pose, ângulo da câmera e fundo — e o Pix libera o download.</p>
+  <p class="sub">Envie uma foto ou cole o link do post. A IA remove TODA a roupa — sem top, sem bottom, sem lingerie — mantendo rosto, pose, ângulo da câmera e fundo. Pix desativado por enquanto: o resultado é liberado direto.</p>
   <a class="btn big" href="#experimente">Gerar agora →</a>
-  <div class="proof"><span>Upload ou link de post</span><span>Pose e rosto preservados</span><span>Pagamento Pix</span><span>Download após o pagamento</span></div>
+  <div class="proof"><span>Upload ou link de post</span><span>Pose e rosto preservados</span><span>Sem Pix por enquanto</span><span>Resultado liberado direto</span></div>
 </div></header>
 
 <section id="experimente"><div class="wrap" style="max-width:880px">
@@ -151,7 +151,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
         <input type="range" id="intensity" min="1" max="10" value="8">
         <p class="hint">Mantém a pose, o rosto, a posição do corpo, o ângulo da câmera, a iluminação e o fundo. Só a roupa muda.</p>
       </div>
-      <div>
+      <div id="plansBox">
         <label for="planSel">Plano do Pix</label>
         <div class="plans" id="plans" style="margin:0">
           <button type="button" class="plan active" data-plan="1" data-price="15"><b>R$ 15,00</b><span>1 geração</span></button>
@@ -162,6 +162,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
       </div>
     </div>
     <label class="checkline"><input type="checkbox" id="keepPose" checked> Manter pose, rosto, câmera e fundo exatamente como na original</label>
+    <label class="checkline"><input type="checkbox" id="nudeTotal" checked> Pelada de verdade: remover TODA a roupa (sem top, sem bottom, sem lingerie, sem bikini)</label>
     <label class="checkline"><input type="checkbox" id="adultOk"> Confirmo que a pessoa da foto é adulta (18+) e pode ser transformada em versão nua.</label>
     <p class="hint" id="studioMsg" style="margin-top:14px"></p>
   </div>
@@ -180,8 +181,14 @@ input[type=range]{width:100%;accent-color:var(--red)}
 
     <div id="after">
       <p><strong>Pedido criado!</strong></p>
-      <p id="afterText">Gere o Pix para liberar a versão sem roupa.</p>
-      <div class="checkout">
+      <p id="afterText">Gerando a versão pelada…</p>
+      <div id="freeArea" style="display:none;margin:20px auto;max-width:460px;background:#111;border:1px solid var(--green);border-radius:14px;padding:20px;text-align:center">
+        <h3 style="color:var(--green)">Modo livre — sem Pix</h3>
+        <p id="freeStatus" style="color:var(--muted);margin:10px 0">Buscando a versão pelada na API…</p>
+        <a id="downloadFree" class="btn big" href="#" target="_blank" rel="noopener noreferrer">Baixar imagem pelada</a>
+        <button class="btn ghost" id="retryFree" type="button" style="margin-top:10px">Gerar de novo</button>
+      </div>
+      <div class="checkout" id="checkoutBox">
         <div class="price" id="priceLabel">Total: R$ 15,00</div>
         <button class="btn big" id="pay" type="button">Gerar Pix de R$ 15,00</button>
         <small id="checkoutMsg">Clique no botão para gerar seu Pix.</small>
@@ -232,6 +239,8 @@ input[type=range]{width:100%;accent-color:var(--red)}
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var pedidoAtual=null, acessoAtual=null, apiBase="", planoAtual="1", precoAtual=15, monitoramentoPix=false, temporizadorPix=null, temporizadorContagem=null, pixExpiraEm=null, previewUrl="";
+var PIX_DESATIVADO=true; /* mude para false para voltar o Pix */
+if(PIX_DESATIVADO){var pb=$("plansBox"); if(pb) pb.style.display="none"; var pl=$("priceLabel"); if(pl) pl.textContent="Grátis — Pix desativado"; var py=$("pay"); if(py) py.textContent="Sem Pix por enquanto";}
 $("y").textContent=new Date().getFullYear();
 $("apiFoot").textContent="https://nudefy-api-vj5r.vercel.app";
 
@@ -363,12 +372,27 @@ async function criarPedido(f,origem,urlOrigem){
     fd.append("imagem",f);
     fd.append("origem",origem||"upload");
     if(urlOrigem) fd.append("urlOrigem",urlOrigem);
-    fd.append("estilo",$("styleSel").value);
+    var nudeTotal=$("nudeTotal")?$("nudeTotal").checked:true;
+    fd.append("estilo", nudeTotal ? "nude_realista" : $("styleSel").value);
     fd.append("manterPose",String($("keepPose").checked));
-    fd.append("intensidade",$("intensity").value);
+    fd.append("poseLock",String($("keepPose").checked));
+    fd.append("nudeTotal",String(nudeTotal));
+    fd.append("nudeLevel", nudeTotal ? "full" : "partial");
+    fd.append("intensidade", nudeTotal ? "10" : $("intensity").value);
+    fd.append("prompt","Remove ALL clothing completely. Fully nude adult woman, bare skin, no top, no bottom, no bra, no panties, no lingerie, no bikini, no shirt, no dress. Keep the exact same pose, face, body position, camera angle, lighting and background as the original photo. Photorealistic.");
+    fd.append("negativePrompt","clothed, clothes, shirt, top, dress, bra, panties, lingerie, bikini, covered, censored, blurred, towel");
     fd.append("plano",planoAtual);
-    var r=await fetch(apiBase+"/nudefy/api/pedidos",{method:"POST",body:fd});
-    var data=await r.json().catch(function(){return {}});
+    var r=null, data={}, tentativa=0;
+    while(tentativa<3){
+      tentativa++;
+      progress(45,"Criando seu pedido na API… (tentativa "+tentativa+"/3)");
+      r=await fetch(apiBase+"/nudefy/api/pedidos",{method:"POST",body:fd});
+      data=await r.json().catch(function(){return {}});
+      if(r.ok && data.ok && data.pedido) break;
+      if(![502,503,504].includes(r.status) || tentativa===3) break;
+      progress(55,"API demorou (HTTP "+r.status+") — tentando de novo…");
+      await new Promise(function(res){setTimeout(res, 2000*tentativa)});
+    }
     if(!r.ok||!data.ok||!data.pedido) throw new Error(data.erro||data.error||"Falha ao criar pedido (HTTP "+r.status+").");
     pedidoAtual=data.pedido;
     acessoAtual=(data.acesso&&data.acesso.token)||(typeof data.acesso==="string"?data.acesso:null)||data.token||null;
@@ -379,8 +403,18 @@ async function criarPedido(f,origem,urlOrigem){
     $("pay").textContent="Gerar Pix de "+fmt(precoAtual);
     $("pay").disabled=false; $("pay").style.display="block";
     $("pixArea").style.display="none"; $("paidArea").style.display="none";
-    $("afterText").textContent="Pedido "+pedidoAtual.id+" criado. Gere o Pix para liberar a versão sem roupa.";
-    $("checkoutMsg").textContent="Pedido "+pedidoAtual.id+" criado. Clique para gerar o Pix.";
+    if(PIX_DESATIVADO){
+      $("checkoutBox").style.display="none";
+      $("freeArea").style.display="block";
+      $("afterText").textContent="Pedido "+pedidoAtual.id+" criado — Pix desativado, liberando a versão pelada direto.";
+      $("freeStatus").textContent="Buscando a versão pelada na API…";
+      tentarLiberarGratis(data);
+    }else{
+      $("checkoutBox").style.display="block";
+      $("freeArea").style.display="none";
+      $("afterText").textContent="Pedido "+pedidoAtual.id+" criado. Gere o Pix para liberar a versão sem roupa.";
+      $("checkoutMsg").textContent="Pedido "+pedidoAtual.id+" criado. Clique para gerar o Pix.";
+    }
     progress(100,"Pedido criado");
     salvarHistorico(pedidoAtual.id,"aguardando Pix",origem);
     $("after").style.display="block";
@@ -470,10 +504,49 @@ function renderHistorico(){
   }catch(e){}
 }
 renderHistorico();
+function extrairImagem(obj){
+  if(!obj) return null;
+  return obj.downloadUrl||obj.imagemUrl||obj.resultadoUrl||obj.resultUrl||obj.imageUrl||obj.url||obj.imagem||null;
+}
+async function mostrarResultadoGratis(url){
+  if(!url) return false;
+  $("out").src=url;
+  $("outPane").classList.remove("blur");
+  $("plock").style.display="none";
+  $("downloadFree").href=url;
+  $("freeStatus").textContent="Pronto! Versão pelada liberada — baixe abaixo.";
+  return true;
+}
+async function tentarLiberarGratis(dataInicial){
+  if(!pedidoAtual||!acessoAtual) return;
+  var url=extrairImagem(dataInicial)||extrairImagem(dataInicial&&dataInicial.pedido);
+  if(url && await mostrarResultadoGratis(url)) return;
+  for(var i=0;i<8;i++){
+    $("freeStatus").textContent="Buscando a versão pelada na API… ("+(i+1)+"/8) — a API costuma demorar na 1ª vez.";
+    try{
+      var rs=await fetch(apiBase+"/nudefy/api/pedidos/"+encodeURIComponent(pedidoAtual.id)+"/status",{headers:autorizacao(),cache:"no-store"});
+      var ds=await rs.json().catch(function(){return {}});
+      url=extrairImagem(ds)||extrairImagem(ds&&ds.pedido);
+      if(url && await mostrarResultadoGratis(url)) return;
+      var rd=await fetch(apiBase+"/nudefy/api/pedidos/"+encodeURIComponent(pedidoAtual.id)+"/download",{headers:autorizacao(),cache:"no-store"});
+      var dd=await rd.json().catch(function(){return {}});
+      url=extrairImagem(dd);
+      if(url && await mostrarResultadoGratis(url)) return;
+    }catch(e){}
+    await new Promise(function(res){setTimeout(res,4000)});
+  }
+  $("freeStatus").textContent="A API ainda não devolveu a imagem pronta (às vezes dá 502 na 1ª tentativa). Toque em Gerar de novo.";
+}
+$("retryFree").onclick=function(){
+  if(pedidoAtual&&acessoAtual){ $("freeStatus").textContent="Tentando de novo…"; tentarLiberarGratis(null); }
+  else if($("file").files[0]) handleFile($("file").files[0],"upload","");
+};
 $("again").onclick=function(){
   pedidoAtual=null; acessoAtual=null; monitoramentoPix=false;
   if(temporizadorPix) clearTimeout(temporizadorPix);
   $("result").style.display="none"; $("after").style.display="none";
+  if($("freeArea")) $("freeArea").style.display="none";
+  if($("checkoutBox")) $("checkoutBox").style.display="block";
   $("panelUpload").style.display="block"; $("panelLink").style.display="block";
   $("proc").style.display="none"; $("postUrl").value="";
   setMsg("");
