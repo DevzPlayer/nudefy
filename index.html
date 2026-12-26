@@ -3,111 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NUDEFY — Seu próximo look com IA</title>
+<title>NUDEFY — Tire a roupa mantendo a pose</title>
+<meta name="description" content="Envie uma foto ou cole o link do post e gere a versão sem roupa, mantendo pose, rosto, câmera e fundo. Pix e download liberado.">
 <style>
-:root{--bg:#0a0a0a;--bg2:#141414;--card:#181818;--line:#2a2a2a;--text:#f5f5f5;--muted:#a3a3a3;--red:#e11d2e;--red2:#ff3b4a;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0a0a0a;--bg2:#141414;--card:#181818;--line:#2a2a2a;--text:#f5f5f5;--muted:#a3a3a3;--red:#e11d2e;--red2:#ff3b4a;--green:#4ade80}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.55;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;text-decoration:none;color:#fff;background:linear-gradient(135deg,var(--red),var(--red2));padding:16px 34px;border-radius:12px;font-size:1.05rem;box-shadow:0 8px 28px rgba(225,29,46,.45);transition:transform .15s}
 .btn:hover{transform:translateY(-2px) scale(1.02)}
 .btn.big{font-size:1.2rem;padding:18px 40px}
+.btn.ghost{background:#222;border:1px solid var(--line);box-shadow:none}
+.btn.small{padding:10px 18px;font-size:.9rem}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 .top{padding:18px 0;border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:900;font-size:1.3rem;letter-spacing:-.5px}.logo b{color:var(--red)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:1.3rem;letter-spacing:-.5px}
+.logo b{color:var(--red)}
+.badge{background:rgba(225,29,46,.12);border:1px solid rgba(225,29,46,.4);color:var(--red2);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:700}
 .hero{text-align:center;padding:64px 0 40px;background:radial-gradient(ellipse at top,rgba(225,29,46,.28),transparent 65%)}
 .tag{display:inline-block;background:rgba(225,29,46,.15);color:var(--red2);border:1px solid rgba(225,29,46,.4);padding:6px 14px;border-radius:99px;font-size:.85rem;font-weight:700;margin-bottom:20px}
-h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.08;font-weight:900;letter-spacing:-1.5px;max-width:860px;margin:0 auto 18px}
+h1{font-size:clamp(2rem,6vw,3.7rem);line-height:1.08;font-weight:900;letter-spacing:-1.5px;max-width:880px;margin:0 auto 18px}
 h1 em{font-style:normal;color:var(--red2)}
-.sub{color:var(--muted);font-size:1.15rem;max-width:620px;margin:0 auto 30px}
+.sub{color:var(--muted);font-size:1.15rem;max-width:680px;margin:0 auto 30px}
 .proof{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:22px;color:var(--muted);font-size:.9rem}
 .proof span:before{content:"✓ ";color:var(--red2);font-weight:900}
 section{padding:60px 0}
 h2{font-size:clamp(1.6rem,4vw,2.4rem);text-align:center;font-weight:900;letter-spacing:-1px;margin-bottom:10px}
+h2 span{color:var(--red2)}
 .lead{text-align:center;color:var(--muted);margin-bottom:34px}
 .demo{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 0 60px rgba(225,29,46,.12)}
-.drop{border:2px dashed var(--red);border-radius:16px;padding:44px 20px;text-align:center;background:rgba(225,29,46,.05)}
+.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:150px;padding:13px;border-radius:11px;border:1px solid var(--line);background:#111;color:var(--text);font:inherit;font-weight:800;cursor:pointer}
+.tabs button.active{background:linear-gradient(135deg,var(--red),var(--red2));border:0}
+.panel{display:none}.panel.active{display:block}
+.drop{border:2px dashed var(--red);border-radius:16px;padding:44px 20px;text-align:center;background:rgba(225,29,46,.05);cursor:pointer}
+.drop.drag{border-style:solid;background:rgba(225,29,46,.14)}
 .drop p{color:var(--muted);margin-top:12px;font-size:.9rem}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:200px}
+input[type=url],input[type=text],select{width:100%;padding:14px;border-radius:11px;border:1px solid var(--line);background:#080808;color:#fff;font:inherit}
+label{font-weight:700;font-size:.9rem;display:block;margin:14px 0 6px}
+.hint{color:var(--muted);font-size:.88rem;margin-top:8px}
+.detect{display:none;margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#111}
+.detect.show{display:block}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .pane{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1/1;background:#000;border:1px solid var(--line)}
 .pane img{width:100%;height:100%;object-fit:contain;display:block}
-.chk{background:#151515}.chk img{object-fit:cover;filter:blur(22px) brightness(.62) saturate(.85);transform:scale(1.16)}
+.chk img{object-fit:cover}
 .lbl{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.75);padding:4px 10px;border-radius:8px;font-size:.75rem;font-weight:700;z-index:3}
-.blur img{filter:blur(28px) saturate(.85) brightness(.62);transform:scale(1.2)}
-.proc{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.7);z-index:4;font-weight:700}
+.blur img{filter:blur(22px) brightness(.62) saturate(.85);transform:scale(1.16)}
+.plock{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.plock span{font-weight:800;font-size:1rem;background:rgba(0,0,0,.45);padding:5px 14px;border-radius:999px}
+.proc{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.7);z-index:4;font-weight:700;text-align:center;padding:20px}
 .bar{width:70%;height:8px;background:#333;border-radius:9px;overflow:hidden}
-.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .1s}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--red2));transition:width .2s}
 #after{display:none;text-align:center;margin-top:26px}
-#after p{color:var(--muted);margin-bottom:16px}
-#after strong{color:var(--text)}
-.again{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:14px;font:inherit;font-size:.9rem}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
-.card .ic{font-size:1.8rem;margin-bottom:10px}
-.card h3{margin-bottom:6px}.card p{color:var(--muted);font-size:.95rem}
-.num{width:42px;height:42px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:12px}
-.final{text-align:center;background:linear-gradient(180deg,transparent,rgba(225,29,46,.2));border-top:1px solid var(--line)}
-footer{padding:26px 0;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
-@media(max-width:560px){.grid2{gap:10px}.demo{padding:14px}}
-
-.checkout{max-width:440px;margin:20px auto;text-align:left;background:#111;border:1px solid var(--line);border-radius:14px;padding:20px}
+.checkout{max-width:460px;margin:20px auto;text-align:left;background:#111;border:1px solid var(--line);border-radius:14px;padding:20px}
 .checkout label{display:block;margin:12px 0 5px;font-weight:700;font-size:.9rem}
 .checkout input{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:#080808;color:#fff;font:inherit}
 .checkout .price{text-align:center;font-size:1.35rem;font-weight:900;margin:20px 0}
 .checkout button{width:100%;font-size:1rem;padding:14px}
-.checkout button:disabled{opacity:.55;cursor:not-allowed}
 .checkout small{display:block;color:var(--muted);text-align:center;margin-top:12px}
-
-
-#pixArea textarea{font:inherit;font-size:.8rem}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
+.plan{border:1px solid var(--line);border-radius:14px;padding:18px;background:#111;cursor:pointer;text-align:left;width:100%;color:#fff;font:inherit}
+.plan.active{border-color:var(--red);background:rgba(225,29,46,.1);box-shadow:0 0 0 1px var(--red)}
+.plan b{font-size:1.4rem;display:block}
+.plan span{color:var(--muted);font-size:.9rem}
+#pixArea textarea{font:inherit;font-size:.8rem;width:100%;padding:12px;border-radius:9px;background:#080808;color:#fff;border:1px solid var(--line)}
 #pixArea button,#paidArea a{margin-top:10px}
-
-
-.plock{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
-.plock span{font-weight:800;font-size:1rem;letter-spacing:.04em;background:rgba(0,0,0,.45);padding:5px 14px;border-radius:999px;backdrop-filter:blur(4px)}
-.plock svg{filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
-.blur img{filter:blur(14px) saturate(.9) brightness(.8)!important;transform:scale(1.12)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{margin-bottom:6px}.card p{color:var(--muted);font-size:.95rem}
+.num{width:42px;height:42px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:12px}
+.again{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;margin-top:14px;font:inherit;font-size:.9rem}
+.final{text-align:center;background:linear-gradient(180deg,transparent,rgba(225,29,46,.2));border-top:1px solid var(--line)}
+footer{padding:26px 0;text-align:center;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px;text-align:left}
+.checkline{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-weight:600;font-size:.95rem}
+.checkline input{margin-top:4px;width:18px;height:18px;accent-color:var(--red)}
+input[type=range]{width:100%;accent-color:var(--red)}
+.history{max-width:720px;margin:0 auto;text-align:left}
+.history li{border:1px solid var(--line);background:#111;border-radius:10px;padding:12px 14px;margin:8px 0;list-style:none;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.demo{padding:14px}.top .btn{padding:10px 18px}}
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap"><div class="logo">NUDE<b>FY</b></div><a class="btn" style="padding:10px 20px;font-size:.9rem" href="#experimente">Experimente</a></div></div>
-
-<header class="hero"><div class="wrap">
-<span class="tag">✨ SEU ESTILO, SUA PRÓXIMA VERSÃO</span>
-<h1>DESCUBRA SEU PRÓXIMO <em>LOOK COM O NUDEFY.</em></h1>
-<p class="sub"> Envie uma foto e experimente novas combinações de roupas e estilos.</p>
-<a class="btn big" href="#experimente">Experimente agora →</a>
-<div class="proof"><span>Resultado em segundos</span><span>Looks personalizados</span><span>Pagamento protegido</span></div>
+<header class="top"><div class="wrap">
+  <div class="logo">NUDE<b>FY</b></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <span class="badge" id="apiStatus">API: verificando…</span>
+    <a class="btn small" href="#experimente">Experimente</a>
+  </div>
 </div></header>
 
-<section id="experimente"><div class="wrap" style="max-width:820px">
-<h2> <span style="color:var(--red2)">Envie a imagem que deseja editar</span></h2>
-<p class="lead">Experimente combinações para verão, outono, inverno e primavera.</p>
-<div class="demo">
-  <div id="upload" class="drop">
-    <button class="btn big" id="pick">📷 Experimente</button>
-    <p>Escolha uma foto do seu celular ou computador (JPG, PNG ou WEBP)</p>
-    <input type="file" id="file" accept="image/*" hidden>
+<header class="hero"><div class="wrap">
+  <span class="tag">✨ FOTO OU LINK DE POST • POSE PRESERVADA</span>
+  <h1>TIRE A ROUPA <em>SEM MUDAR A POSE.</em></h1>
+  <p class="sub">Envie uma foto ou cole o link do post. A IA remove a roupa mantendo rosto, pose, ângulo da câmera e fundo — e o Pix libera o download.</p>
+  <a class="btn big" href="#experimente">Gerar agora →</a>
+  <div class="proof"><span>Upload ou link de post</span><span>Pose e rosto preservados</span><span>Pagamento Pix</span><span>Download após o pagamento</span></div>
+</div></header>
+
+<section id="experimente"><div class="wrap" style="max-width:880px">
+  <h2><span>Envie a foto ou o link</span></h2>
+  <p class="lead">Instagram, X, TikTok, Facebook ou link direto da imagem. JPG, PNG ou WEBP, até 10 MB.</p>
+
+  <div class="demo">
+    <div class="tabs">
+      <button type="button" id="tabUpload" class="active">📷 Upload da foto</button>
+      <button type="button" id="tabLink">🔗 Link do post</button>
+    </div>
+
+    <div class="panel active" id="panelUpload">
+      <div id="drop" class="drop" role="button" tabindex="0" aria-label="Enviar foto">
+        <button class="btn big" id="pick" type="button">📷 Escolher foto</button>
+        <p>Ou arraste a foto pra cá. JPG, PNG ou WEBP — até 10 MB.</p>
+        <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+    </div>
+
+    <div class="panel" id="panelLink">
+      <label for="postUrl">Cole o link do post ou da foto</label>
+      <div class="row">
+        <input type="url" id="postUrl" placeholder="https://www.instagram.com/p/…  ou  https://x.com/…/status/…  ou link direto .jpg/.png">
+        <button class="btn" id="loadLink" type="button" style="flex:0 0 auto">Carregar do link</button>
+      </div>
+      <p class="hint" id="linkHint">Links diretos de imagem carregam na hora. Post do Instagram/X/TikTok tenta achar a foto do post — se a plataforma bloquear a prévia, baixe a foto e use o upload.</p>
+      <div class="detect" id="detectBox">
+        <strong id="detectTitle">Fonte detectada</strong>
+        <p class="hint" id="detectText" style="margin-top:6px"></p>
+        <div id="embedBox" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div class="opts" id="optionsBox">
+      <div>
+        <label for="styleSel">Estilo da geração</label>
+        <select id="styleSel">
+          <option value="nude_realista" selected>Nua — realista (remove toda a roupa)</option>
+          <option value="nude_suave">Nua — suave / pele natural</option>
+          <option value="top_removido">Só o top removido</option>
+          <option value="lingerie">Lingerie preta</option>
+        </select>
+        <label for="intensity">Intensidade da pele <span id="intensityVal">8</span>/10</label>
+        <input type="range" id="intensity" min="1" max="10" value="8">
+        <p class="hint">Mantém a pose, o rosto, a posição do corpo, o ângulo da câmera, a iluminação e o fundo. Só a roupa muda.</p>
+      </div>
+      <div>
+        <label for="planSel">Plano do Pix</label>
+        <div class="plans" id="plans" style="margin:0">
+          <button type="button" class="plan active" data-plan="1" data-price="15"><b>R$ 15,00</b><span>1 geração</span></button>
+          <button type="button" class="plan" data-plan="10" data-price="120"><b>R$ 120,00</b><span>10 gerações</span></button>
+          <button type="button" class="plan" data-plan="50" data-price="450"><b>R$ 450,00</b><span>50 gerações</span></button>
+        </div>
+        <p class="hint">O valor final é confirmado pela API ao criar o pedido. O front envia o plano escolhido.</p>
+      </div>
+    </div>
+    <label class="checkline"><input type="checkbox" id="keepPose" checked> Manter pose, rosto, câmera e fundo exatamente como na original</label>
+    <label class="checkline"><input type="checkbox" id="adultOk"> Confirmo que a pessoa da foto é adulta (18+) e pode ser transformada em versão nua.</label>
+    <p class="hint" id="studioMsg" style="margin-top:14px"></p>
   </div>
-  <div id="result" style="display:none">
+
+  <div id="result" style="display:none;margin-top:22px">
     <div class="grid2">
       <div class="pane"><span class="lbl">ORIGINAL</span><img id="orig" alt="Foto original"></div>
-      <div class="pane chk blur" id="outPane"><img id="out" alt="Resultado desfocado">
-
+      <div class="pane chk blur" id="outPane"><span class="lbl">RESULTADO</span><img id="out" alt="Resultado">
         <div class="plock" id="plock">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <span>Preview</span>
+          <span>Preview • Pague o Pix para liberar</span>
         </div>
         <div class="proc" id="proc"><span id="procTxt">Preparando sua imagem…</span><div class="bar"><div id="fill"></div></div></div>
       </div>
     </div>
+
     <div id="after">
-      <p><strong>Seu pedido foi criado!</strong></p>
-      <p>Seu pedido está pronto. Gere seu Pix para continuar.</p>
+      <p><strong>Pedido criado!</strong></p>
+      <p id="afterText">Gere o Pix para liberar a versão sem roupa.</p>
       <div class="checkout">
-        <div class="price">Total: R$ 15,00</div>
+        <div class="price" id="priceLabel">Total: R$ 15,00</div>
         <button class="btn big" id="pay" type="button">Gerar Pix de R$ 15,00</button>
         <small id="checkoutMsg">Clique no botão para gerar seu Pix.</small>
         <div id="pixArea" style="display:none;margin-top:20px;text-align:center">
@@ -115,363 +190,293 @@ footer{padding:26px 0;text-align:center;color:var(--muted);font-size:.8rem;borde
           <p id="pixStatus" style="color:var(--muted);margin:10px 0">Aguardando pagamento...</p>
           <p id="pixCountdown" style="font-size:1.1rem;font-weight:900;margin:12px 0;color:var(--red2)">Aguardando validade do Pix...</p>
           <div id="pixQr" role="img" aria-label="QR Code Pix" style="display:none;width:220px;max-width:100%;margin:15px auto;background:white;padding:10px;border-radius:10px;text-align:center"></div>
-          <label for="pixCode">Pix Copia e Cola</label>
-          <textarea id="pixCode" readonly rows="4" style="width:100%;padding:12px;border-radius:9px;background:#080808;color:white;border:1px solid var(--line);resize:vertical"></textarea>
-          <button class="btn" id="copyPix" type="button" style="margin-top:10px">Copiar código Pix</button>
+          <label for="pixCode" style="text-align:left">Pix Copia e Cola</label>
+          <textarea id="pixCode" readonly rows="4"></textarea>
+          <button class="btn" id="copyPix" type="button">Copiar código Pix</button>
         </div>
         <div id="paidArea" style="display:none;margin-top:20px;text-align:center">
-          <h3 style="color:#4ade80">Pagamento confirmado!</h3>
+          <h3 style="color:var(--green)">Pagamento confirmado!</h3>
           <p>Sua imagem está liberada.</p>
           <a id="downloadBtn" class="btn big" href="#" target="_blank" rel="noopener noreferrer">Baixar imagem</a>
         </div>
       </div>
-      <button class="again" id="again">Testar com outra foto</button>
+      <button class="again" id="again" type="button">Testar com outra foto ou link</button>
     </div>
   </div>
-</div></div></section>
+</div></section>
 
-<section style="background:var(--bg2)">
-<div class="wrap">
-<h2>Estilo e privacidade</h2>
-<p class="lead">Explore novas possibilidades para o seu visual.</p>
-<div class="cards">
-  <div class="card">
-    <div class="ic">🔒</div>
-    <h3>PRIVACIDADE</h3>
-    <p>Suas imagens são processadas com acesso protegido.</p>
+<section style="background:var(--bg2)"><div class="wrap">
+  <h2>Como funciona</h2><p class="lead">Três passos, direto.</p>
+  <div class="cards">
+    <div class="card"><div class="num">1</div><h3>Envie ou cole o link</h3><p>Foto do celular/computador ou link do Instagram, X, TikTok, Facebook ou imagem direta.</p></div>
+    <div class="card"><div class="num">2</div><h3>IA tira a roupa</h3><p>A geração preserva pose, rosto, corpo, câmera e fundo. Só a roupa é removida, no estilo escolhido.</p></div>
+    <div class="card"><div class="num">3</div><h3>Pix e download</h3><p>Você paga o Pix, o servidor confirma e libera o download da imagem final.</p></div>
   </div>
-  <div class="card">
-    <div class="ic">👗</div>
-    <h3>NOVOS LOOKS</h3>
-    <p>Experimente combinações e propostas de estilo.</p>
-  </div>
-  <div class="card">
-    <div class="ic">🍂</div>
-    <h3>TODAS AS ESTAÇÕES</h3>
-    <p>Inspire-se em looks de verão, outono, inverno e primavera.</p>
-  </div>
-</div>
-</div>
-</section>
+</div></section>
 
 <section><div class="wrap">
-<h2>Como funciona</h2><p class="lead">Três passos.</p>
-<div class="cards">
-<div class="card"><div class="num">1</div><h3>Envie a foto</h3><p>Escolha uma foto para experimentar um novo look.</p></div>
-<div class="card"><div class="num">2</div><h3>A IA TRANSFORMA O LOOK</h3><p>A IA aplica uma proposta de estilo mantendo a pessoa vestida.</p></div>
-<div class="card"><div class="num">3</div><h3>RECEBA SUA IMAGEM</h3><p>Após a confirmação do pagamento, o resultado será liberado.</p></div>
-</div></div></section>
+  <h2>Seus pedidos neste aparelho</h2>
+  <p class="lead">Histórico local, só para acompanhar.</p>
+  <ul class="history" id="historyList"><li>Sem pedidos ainda.</li></ul>
+</div></section>
 
 <section class="final"><div class="wrap">
-<h2>Seu próximo look começa aqui</h2>
-<p class="lead">Experimente agora.</p>
-<a class="btn big" href="#experimente">Experimentar agora →</a>
+  <h2>Tire a roupa mantendo a pose</h2>
+  <p class="lead">Envie a foto ou o link e gere agora.</p>
+  <a class="btn big" href="#experimente">Experimentar agora →</a>
 </div></section>
-<footer>© <span id="y"></span> NUDEFY. Todos os direitos reservados.</footer>
+<footer>© <span id="y"></span> NUDEFY • API: <span id="apiFoot">—</span></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 "use strict";
-var $ = function(id) { return document.getElementById(id); };
-var pedidoAtual = null;
-var acessoAtual = null;
-var apiBase = "";
+var $=function(id){return document.getElementById(id)};
+var pedidoAtual=null, acessoAtual=null, apiBase="", planoAtual="1", precoAtual=15, monitoramentoPix=false, temporizadorPix=null, temporizadorContagem=null, pixExpiraEm=null, previewUrl="";
+$("y").textContent=new Date().getFullYear();
+$("apiFoot").textContent="https://nudefy-api-vj5r.vercel.app";
 
-$("y").textContent = new Date().getFullYear();
-$("pick").onclick = function() { $("file").click(); };
+function fmt(n){return "R$ "+Number(n).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function setMsg(t){var el=$("studioMsg"); if(el) el.textContent=t||""}
+function progress(pct,txt){$("fill").style.width=pct+"%"; if(txt) $("procTxt").textContent=txt}
+function setApiBadge(ok,text){var b=$("apiStatus"); b.textContent=text; b.style.color=ok?"var(--green)":"var(--red2)"}
 
-async function carregarConfig() {
-  var r = await fetch(
-    "https://raw.githubusercontent.com/DevzPlayer/nudefy/main/config.json?t=" + Date.now(),
-    {cache:"no-store"}
-  );
-  if (!r.ok) throw new Error("Não foi possível localizar o servidor.");
-  var c = await r.json();
-  var base = String(c.apiBaseUrl || "").replace(/\/+$/, "");
-  if (!/^https:\/\/[a-zA-Z0-9-]+\.(?:trycloudflare\.com|vercel\.app)$/.test(base))
-    throw new Error("Endereço da API inválido.");
-  return base;
+async function carregarConfig(){
+  try{
+    var r=await fetch("https://raw.githubusercontent.com/DevzPlayer/nudefy/main/config.json?t="+Date.now(),{cache:"no-store"});
+    if(r.ok){var c=await r.json(); var base=String(c.apiBaseUrl||"").replace(/\/+$/,"");
+      if(/^https:\/\/[a-zA-Z0-9-]+\.(?:vercel\.app|trycloudflare\.com)$/.test(base)){apiBase=base; setApiBadge(true,"API: "+base.replace("https://","")); return base;}}
+  }catch(e){}
+  apiBase="https://nudefy-api-vj5r.vercel.app"; setApiBadge(true,"API: nudefy-api-vj5r.vercel.app (fallback)"); return apiBase;
+}
+carregarConfig();
+
+/* tabs */
+function setTab(which){
+  $("tabUpload").classList.toggle("active",which==="upload");
+  $("tabLink").classList.toggle("active",which==="link");
+  $("panelUpload").classList.toggle("active",which==="upload");
+  $("panelLink").classList.toggle("active",which==="link");
+}
+$("tabUpload").onclick=function(){setTab("upload")};
+$("tabLink").onclick=function(){setTab("link")};
+$("pick").onclick=function(e){e.stopPropagation(); $("file").click()};
+$("drop").onclick=function(){ $("file").click() };
+$("drop").addEventListener("dragover",function(e){e.preventDefault(); $("drop").classList.add("drag")});
+$("drop").addEventListener("dragleave",function(){ $("drop").classList.remove("drag")});
+$("drop").addEventListener("drop",function(e){e.preventDefault(); $("drop").classList.remove("drag"); if(e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0])});
+$("intensity").oninput=function(){ $("intensityVal").textContent=this.value };
+
+document.querySelectorAll(".plan").forEach(function(btn){
+  btn.onclick=function(){
+    document.querySelectorAll(".plan").forEach(function(b){b.classList.remove("active")});
+    btn.classList.add("active"); planoAtual=btn.dataset.plan; precoAtual=Number(btn.dataset.price);
+    $("priceLabel").textContent="Total: "+fmt(precoAtual);
+    $("pay").textContent="Gerar Pix de "+fmt(precoAtual);
+    setMsg("Plano selecionado: "+planoAtual+" geração(ões) — "+fmt(precoAtual));
+  };
+});
+
+function detectarFonte(url){
+  try{var u=new URL(url); var host=u.hostname.toLowerCase();
+    if(/\.(jpg|jpeg|png|webp|avif)(\?|$)/i.test(u.pathname)) return {tipo:"direta",rotulo:"Link direto da imagem",host:host};
+    if(host.includes("instagram")) return {tipo:"instagram",rotulo:"Instagram",host:host};
+    if(host.includes("x.com")||host.includes("twitter")) return {tipo:"x",rotulo:"X / Twitter",host:host};
+    if(host.includes("tiktok")) return {tipo:"tiktok",rotulo:"TikTok",host:host};
+    if(host.includes("facebook")||host.includes("fb.")) return {tipo:"facebook",rotulo:"Facebook",host:host};
+    if(host.includes("images.weserv")||host.includes("weserv.nl")) return {tipo:"direta",rotulo:"Imagem via proxy",host:host};
+    return {tipo:"web",rotulo:"Link da web",host:host};
+  }catch(e){return null}
 }
 
-$("again").onclick = function() {
-  $("file").value = "";
-  $("result").style.display = "none";
-  $("upload").style.display = "block";
-  $("outPane").classList.add("blur");
-  $("proc").style.display = "none";
-  $("after").style.display = "none";
-  pedidoAtual = null;
-  acessoAtual = null;
-};
-
-
-var monitoramentoPix = false;
-var temporizadorPix = null;
-var temporizadorContagem = null;
-var pixExpiraEm = null;
-
-function iniciarContagemPix(dataExpiracao) {
-  if (temporizadorContagem) {
-    clearInterval(temporizadorContagem);
-    temporizadorContagem = null;
-  }
-
-  pixExpiraEm = null;
-  var visor = $("pixCountdown");
-
-  if (!dataExpiracao) {
-    visor.textContent = "Validade não informada pelo provedor.";
-    return;
-  }
-
-  var data = new Date(dataExpiracao);
-
-  if (isNaN(data.getTime())) {
-    visor.textContent = "Validade informada: " + dataExpiracao;
-    return;
-  }
-
-  visor.textContent = "Validade estimada até " +
-    data.toLocaleString("pt-BR", {
-      dateStyle: "short",
-      timeStyle: "short"
-    });
+async function blobDeUrlImagem(url){
+  var proxied="https://images.weserv.nl/?url="+encodeURIComponent(url.replace(/^https?:\/\//,""))+"&output=jpg";
+  var r=await fetch(proxied); if(!r.ok) throw new Error("Não consegui baixar a imagem desse link (HTTP "+r.status+").");
+  var blob=await r.blob(); if(!blob.type.startsWith("image/")) throw new Error("O link não retornou uma imagem.");
+  return blob;
 }
-
-function autorizacao() {
-  return { "Authorization": "Bearer " + acessoAtual };
+async function tentarOgImage(url){
+  try{
+    var r=await fetch("https://api.allorigins.win/raw?url="+encodeURIComponent(url),{cache:"no-store"});
+    if(!r.ok) return null;
+    var txt=await r.text(); var doc=new DOMParser().parseFromString(txt,"text/html");
+    var m=doc.querySelector('meta[property="og:image"]'); return m&&m.getAttribute("content")?m.getAttribute("content"):null;
+  }catch(e){return null}
 }
-
-$("pay").onclick = async function() {
-  if (!pedidoAtual || !acessoAtual) {
-    $("checkoutMsg").textContent = "Crie um pedido com uma imagem antes de pagar.";
-    return;
-  }
-
-  var botao = $("pay");
-  botao.disabled = true;
-  botao.textContent = "Preparando Pix...";
-  $("checkoutMsg").textContent = "Conectando ao pagamento seguro...";
-
-  try {
-    var resposta = await fetch(
-      apiBase + "/nudefy/api/pedidos/" + encodeURIComponent(pedidoAtual.id) + "/pix",
-      {
-        method: "POST",
-        headers: Object.assign(
-          { "Content-Type": "application/json" },
-          autorizacao()
-        ),
-        body: JSON.stringify({})
+$("loadLink").onclick=async function(){
+  var url=$("postUrl").value.trim();
+  if(!url){setMsg("Cole o link primeiro."); return}
+  var det=detectarFonte(url);
+  if(!det){setMsg("Esse link não parece válido."); return}
+  $("detectBox").classList.add("show");
+  $("detectTitle").textContent="Fonte detectada: "+det.rotulo;
+  $("detectText").textContent="Host: "+det.host+" • Tentando carregar a foto do post…";
+  $("embedBox").innerHTML="";
+  $("loadLink").disabled=true; $("loadLink").textContent="Carregando…";
+  try{
+    if(det.tipo==="direta"){
+      var blob=await blobDeUrlImagem(url);
+      var file=new File([blob],"foto-do-link.jpg",{type:blob.type||"image/jpeg"});
+      $("detectText").textContent="Foto carregada do link direto. Gerando pedido…";
+      await handleFile(file,"link",url);
+    }else{
+      var og=await tentarOgImage(url);
+      if(og){
+        var blob2=await blobDeUrlImagem(og);
+        var file2=new File([blob2],"foto-do-post.jpg",{type:blob2.type||"image/jpeg"});
+        $("detectText").textContent="Foto do post encontrada. Gerando pedido…";
+        await handleFile(file2,det.tipo,url);
+      }else{
+        $("detectText").textContent="A plataforma bloqueou a prévia automática (login/anti-bot). Baixe a foto do post e use o upload — ou cole o link direto da imagem.";
+        setMsg("Prévia bloqueada pela plataforma. Use upload ou link direto da imagem.");
       }
-    );
-
-    var dados = await resposta.json().catch(function(){ return {}; });
-
-    if (!resposta.ok || !dados.ok) {
-      throw new Error(dados.erro || "Não foi possível gerar o Pix (HTTP " + resposta.status + ").");
     }
-
-    if (dados.status === "paid") {
-      await liberarDownload();
-      return;
-    }
-
-    if (!dados.pix || !dados.pix.copiaECola) {
-      throw new Error("O servidor não retornou os dados do Pix.");
-    }
-
-    $("pixCode").value = dados.pix.copiaECola;
-    iniciarContagemPix(dados.pix.expiraEm);
-
-    var imagemQr = $("pixQr");
-    imagemQr.style.display = "none";
-    imagemQr.innerHTML = "";
-
-    if (dados.pix.imagem) {
-      var imgQr = document.createElement("img");
-      imgQr.src = "data:image/png;base64," + dados.pix.imagem;
-      imgQr.alt = "QR Code Pix";
-      imgQr.style.cssText = "display:block;width:200px;max-width:100%;height:auto;margin:auto";
-      imagemQr.appendChild(imgQr);
-      imagemQr.style.display = "block";
-    } else if (window.QRCode) {
-      try {
-        new QRCode(imagemQr, {
-          text: dados.pix.copiaECola,
-          width: 190,
-          height: 190,
-          colorDark: "#000000",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.M
-        });
-        imagemQr.style.display = "block";
-      } catch (erroQr) {
-        console.warn("[NUDEFY] Não foi possível gerar o QR Code:", erroQr);
-      }
-    } else {
-      console.error("[NUDEFY] Biblioteca QRCodeJS não carregada.");
-    }
-
-    $("pixArea").style.display = "block";
-    $("pixStatus").textContent = "Pix gerado. Aguardando confirmação do pagamento.";
-    $("checkoutMsg").textContent = "Escaneie o QR Code ou copie o código Pix.";
-    botao.textContent = "Pix gerado";
-    iniciarMonitoramento();
-
-  } catch (erro) {
-    $("checkoutMsg").textContent = erro.message;
-    botao.disabled = false;
-    botao.textContent = "Tentar novamente";
-  }
+  }catch(e){ setMsg(e.message+" Tente upload ou um link direto .jpg/.png/.webp."); }
+  finally{ $("loadLink").disabled=false; $("loadLink").textContent="Carregar do link"; }
 };
 
-$("copyPix").onclick = async function() {
-  var codigo = $("pixCode").value;
-  if (!codigo) return;
-
-  try {
-    await navigator.clipboard.writeText(codigo);
-    $("copyPix").textContent = "Código copiado!";
-  } catch (_) {
-    $("pixCode").focus();
-    $("pixCode").select();
-    $("checkoutMsg").textContent = "Selecione e copie o código Pix.";
+function handleFile(f,origem,urlOrigem){
+  origem=origem||"upload";
+  if(!["image/jpeg","image/png","image/webp"].includes(f.type)){
+    // tenta aceitar blob sem type mas com extensão/nome de imagem
+    if(!/^image\//.test(f.type) && !/\.(jpg|jpeg|png|webp)$/i.test(f.name||"")){ setMsg("Escolha JPG, PNG ou WEBP."); return Promise.reject(new Error("formato")); }
   }
-};
-
-function iniciarMonitoramento() {
-  if (monitoramentoPix) return;
-  monitoramentoPix = true;
-  consultarPagamento();
-}
-
-async function consultarPagamento() {
-  if (!pedidoAtual || !acessoAtual) {
-    monitoramentoPix = false;
-    return;
-  }
-
-  try {
-    var resposta = await fetch(
-      apiBase + "/nudefy/api/pedidos/" + encodeURIComponent(pedidoAtual.id) + "/status",
-      { headers: autorizacao(), cache: "no-store" }
-    );
-
-    var dados = await resposta.json().catch(function(){ return {}; });
-
-    if (resposta.ok && dados.pedido &&
-        ["paid", "completed"].includes(dados.pedido.status)) {
-      monitoramentoPix = false;
-      await liberarDownload();
-      return;
-    }
-
-    if (resposta.ok && dados.pedido && dados.pedido.status === "expired") {
-      monitoramentoPix = false;
-      $("pixStatus").textContent = "Este pedido expirou.";
-      $("checkoutMsg").textContent = "Crie um novo pedido para continuar.";
-      return;
-    }
-  } catch (_) {
-    $("pixStatus").textContent = "Verificando pagamento...";
-  }
-
-  if (monitoramentoPix) {
-    temporizadorPix = setTimeout(consultarPagamento, 5000);
-  }
-}
-
-async function liberarDownload() {
-  monitoramentoPix = false;
-  if (temporizadorPix) clearTimeout(temporizadorPix);
-
-  $("pixStatus").textContent = "Pagamento confirmado. Liberando imagem...";
-  $("checkoutMsg").textContent = "Confirmação recebida pelo servidor.";
-
-  var resposta = await fetch(
-    apiBase + "/nudefy/api/pedidos/" + encodeURIComponent(pedidoAtual.id) + "/download",
-    { headers: autorizacao(), cache: "no-store" }
-  );
-
-  var dados = await resposta.json().catch(function(){ return {}; });
-
-  if (!resposta.ok || !dados.ok || !dados.downloadUrl) {
-    $("pixStatus").textContent = "Pagamento confirmado, mas o link ainda não está disponível. Atualize a página do pedido e tente novamente.";
-    return;
-  }
-
-  $("downloadBtn").href = dados.downloadUrl;
-  $("paidArea").style.display = "block";
-  $("pixArea").style.display = "none";
-  $("pay").style.display = "none";
-  $("checkoutMsg").textContent = "Sua imagem está disponível para download.";
-}
-
-
-$("file").onchange = async function(e) {
-  var f = e.target.files[0];
-  if (!f) return;
-
-  if (!["image/jpeg","image/png","image/webp"].includes(f.type)) {
-    alert("Escolha JPG, PNG ou WEBP.");
-    e.target.value = "";
-    return;
-  }
-  if (f.size > 10 * 1024 * 1024) {
-    alert("A imagem deve ter no máximo 10 MB.");
-    e.target.value = "";
-    return;
-  }
-
-  $("orig").src = URL.createObjectURL(f);
-  $("out").src = $("orig").src;
-  $("upload").style.display = "none";
-  $("result").style.display = "block";
-  $("after").style.display = "none";
-  $("proc").style.display = "flex";
-  $("outPane").classList.add("blur");
-  $("fill").style.width = "15%";
-  $("procTxt").textContent = "Preparando seu pedido…";
+  if(f.size>10*1024*1024){ setMsg("A imagem deve ter no máximo 10 MB."); return Promise.reject(new Error("tamanho")); }
+  if(!$("adultOk").checked){ setMsg("Confirme que a pessoa é adulta (18+) antes de gerar."); $("adultOk").focus(); return Promise.reject(new Error("adulta")); }
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl=URL.createObjectURL(f);
+  $("orig").src=previewUrl; $("out").src=previewUrl;
+  $("upload").style.display="none";
+  // esconde o drop só no upload; no link o painel continua, mas o resultado aparece abaixo
+  if(origem==="upload") $("panelUpload").style.display="none";
+  $("result").style.display="block"; $("after").style.display="none";
+  $("proc").style.display="flex"; $("outPane").classList.add("blur"); $("plock").style.display="flex";
+  progress(15,"Preparando sua imagem…");
   $("result").scrollIntoView({behavior:"smooth",block:"center"});
-  $("pick").disabled = true;
+  return criarPedido(f,origem,urlOrigem||"");
+}
 
-  try {
-    apiBase = await carregarConfig();
-    var dados = new FormData();
-    dados.append("imagem", f);
-
-    $("procTxt").textContent = "Criando seu pedido…";
-    $("fill").style.width = "45%";
-
-    var r = await fetch(apiBase + "/nudefy/api/pedidos", {
-      method:"POST",
-      body:dados
-    });
-    var data = await r.json().catch(function(){return {};});
-
-    if (!r.ok || !data.ok || !data.pedido || !data.acesso)
-      throw new Error(data.erro || data.error || "Falha ao criar pedido (HTTP " + r.status + ").");
-
-    pedidoAtual = data.pedido;
-    acessoAtual = data.acesso.token;
-
-    $("fill").style.width = "100%";
-    $("outPane").classList.add("blur");
-
-    $("checkoutMsg").textContent =
-      "Pedido " + pedidoAtual.id + " criado. A integração Pix será ativada na próxima etapa.";
-    $("after").style.display = "block";
+async function criarPedido(f,origem,urlOrigem){
+  try{
+    apiBase=await carregarConfig();
+    progress(45,"Criando seu pedido na API…");
+    var fd=new FormData();
+    fd.append("imagem",f);
+    fd.append("origem",origem||"upload");
+    if(urlOrigem) fd.append("urlOrigem",urlOrigem);
+    fd.append("estilo",$("styleSel").value);
+    fd.append("manterPose",String($("keepPose").checked));
+    fd.append("intensidade",$("intensity").value);
+    fd.append("plano",planoAtual);
+    var r=await fetch(apiBase+"/nudefy/api/pedidos",{method:"POST",body:fd});
+    var data=await r.json().catch(function(){return {}});
+    if(!r.ok||!data.ok||!data.pedido) throw new Error(data.erro||data.error||"Falha ao criar pedido (HTTP "+r.status+").");
+    pedidoAtual=data.pedido;
+    acessoAtual=(data.acesso&&data.acesso.token)||(typeof data.acesso==="string"?data.acesso:null)||data.token||null;
+    if(!acessoAtual) throw new Error("A API não retornou o acesso do pedido.");
+    var valor=data.pedido.valor||data.pedido.price||data.pedido.valorTotal||precoAtual;
+    precoAtual=Number(valor)||precoAtual;
+    $("priceLabel").textContent="Total: "+fmt(precoAtual);
+    $("pay").textContent="Gerar Pix de "+fmt(precoAtual);
+    $("pay").disabled=false; $("pay").style.display="block";
+    $("pixArea").style.display="none"; $("paidArea").style.display="none";
+    $("afterText").textContent="Pedido "+pedidoAtual.id+" criado. Gere o Pix para liberar a versão sem roupa.";
+    $("checkoutMsg").textContent="Pedido "+pedidoAtual.id+" criado. Clique para gerar o Pix.";
+    progress(100,"Pedido criado");
+    salvarHistorico(pedidoAtual.id,"aguardando Pix",origem);
+    $("after").style.display="block";
     $("after").scrollIntoView({behavior:"smooth",block:"center"});
+    return data;
+  }catch(err){
+    setMsg("Não foi possível criar o pedido: "+err.message);
+    $("after").style.display="block";
+    $("checkoutMsg").textContent="Erro: "+err.message+" — gere um novo pedido.";
+    return null;
+  }finally{ $("proc").style.display="none"; }
+}
+$("file").onchange=function(e){ if(e.target.files[0]) handleFile(e.target.files[0],"upload",""); e.target.value=""; };
 
-  } catch (err) {
-    alert("Não foi possível criar o pedido: " + err.message);
-    $("result").style.display = "none";
-    $("upload").style.display = "block";
-  } finally {
-    $("proc").style.display = "none";
-    $("pick").disabled = false;
-  }
+function autorizacao(){return {"Authorization":"Bearer "+acessoAtual}}
+function iniciarContagemPix(dataExpiracao){
+  if(temporizadorContagem) clearInterval(temporizadorContagem);
+  var visor=$("pixCountdown");
+  if(!dataExpiracao){visor.textContent="Validade não informada pelo provedor.";return}
+  var data=new Date(dataExpiracao);
+  if(isNaN(data.getTime())){visor.textContent="Validade informada: "+dataExpiracao;return}
+  visor.textContent="Validade estimada até "+data.toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+}
+$("pay").onclick=async function(){
+  if(!pedidoAtual||!acessoAtual){$("checkoutMsg").textContent="Crie um pedido com uma imagem ou link antes de pagar.";return}
+  var botao=$("pay"); botao.disabled=true; botao.textContent="Preparando Pix..."; $("checkoutMsg").textContent="Conectando ao pagamento seguro...";
+  try{
+    var resposta=await fetch(apiBase+"/nudefy/api/pedidos/"+encodeURIComponent(pedidoAtual.id)+"/pix",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},autorizacao()),body:"{}"});
+    var dados=await resposta.json().catch(function(){return {}});
+    if(!resposta.ok||!dados.ok) throw new Error(dados.erro||"Não foi possível gerar o Pix (HTTP "+resposta.status+").");
+    if(dados.status==="paid"){await liberarDownload();return}
+    if(!dados.pix||!dados.pix.copiaECola) throw new Error("O servidor não retornou os dados do Pix.");
+    $("pixCode").value=dados.pix.copiaECola; iniciarContagemPix(dados.pix.expiraEm);
+    var qr=$("pixQr"); qr.style.display="none"; qr.innerHTML="";
+    if(dados.pix.imagem){var img=document.createElement("img"); img.src="data:image/png;base64,"+dados.pix.imagem; img.alt="QR Code Pix"; img.style.cssText="display:block;width:200px;max-width:100%;height:auto;margin:auto"; qr.appendChild(img); qr.style.display="block";}
+    else if(window.QRCode){try{new QRCode(qr,{text:dados.pix.copiaECola,width:190,height:190,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M}); qr.style.display="block";}catch(e){console.warn(e)}}
+    $("pixArea").style.display="block"; $("pixStatus").textContent="Pix gerado. Aguardando confirmação do pagamento."; $("checkoutMsg").textContent="Escaneie o QR Code ou copie o código Pix.";
+    botao.textContent="Pix gerado"; iniciarMonitoramento();
+  }catch(erro){$("checkoutMsg").textContent=erro.message; botao.disabled=false; botao.textContent="Tentar novamente";}
+};
+$("copyPix").onclick=async function(){
+  var codigo=$("pixCode").value; if(!codigo) return;
+  try{await navigator.clipboard.writeText(codigo); $("copyPix").textContent="Código copiado!";}
+  catch(_){$("pixCode").focus(); $("pixCode").select(); $("checkoutMsg").textContent="Selecione e copie o código Pix.";}
+};
+function iniciarMonitoramento(){ if(monitoramentoPix) return; monitoramentoPix=true; consultarPagamento(); }
+async function consultarPagamento(){
+  if(!pedidoAtual||!acessoAtual){monitoramentoPix=false;return}
+  try{
+    var resposta=await fetch(apiBase+"/nudefy/api/pedidos/"+encodeURIComponent(pedidoAtual.id)+"/status",{headers:autorizacao(),cache:"no-store"});
+    var dados=await resposta.json().catch(function(){return {}});
+    if(resposta.ok&&dados.pedido&&["paid","completed"].includes(dados.pedido.status)){monitoramentoPix=false; await liberarDownload(); return}
+    if(resposta.ok&&dados.pedido&&dados.pedido.status==="expired"){monitoramentoPix=false; $("pixStatus").textContent="Este pedido expirou."; $("checkoutMsg").textContent="Crie um novo pedido para continuar."; return}
+  }catch(_){$("pixStatus").textContent="Verificando pagamento..."}
+  if(monitoramentoPix) temporizadorPix=setTimeout(consultarPagamento,5000);
+}
+async function liberarDownload(){
+  monitoramentoPix=false; if(temporizadorPix) clearTimeout(temporizadorPix);
+  $("pixStatus").textContent="Pagamento confirmado. Liberando imagem..."; $("checkoutMsg").textContent="Confirmação recebida pelo servidor.";
+  try{
+    var resposta=await fetch(apiBase+"/nudefy/api/pedidos/"+encodeURIComponent(pedidoAtual.id)+"/download",{headers:autorizacao(),cache:"no-store"});
+    var dados=await resposta.json().catch(function(){return {}});
+    if(!resposta.ok||!dados.ok||!dados.downloadUrl){$("pixStatus").textContent="Pagamento confirmado, mas o link ainda não está disponível. Tente novamente."; return}
+    $("downloadBtn").href=dados.downloadUrl;
+    $("paidArea").style.display="block"; $("pixArea").style.display="none"; $("pay").style.display="none";
+    $("checkoutMsg").textContent="Sua imagem está disponível para download.";
+    salvarHistorico(pedidoAtual.id,"pago / liberado","download");
+    if(dados.downloadUrl){ $("out").src=dados.downloadUrl; $("outPane").classList.remove("blur"); $("plock").style.display="none"; }
+  }catch(e){$("pixStatus").textContent="Pagamento confirmado. Atualize e tente liberar novamente.";}
+}
+function salvarHistorico(id,status,origem){
+  try{
+    var lista=JSON.parse(localStorage.getItem("nudefy_history")||"[]");
+    lista.unshift({id:id,status:status,origem:origem||"upload",quando:new Date().toISOString()});
+    localStorage.setItem("nudefy_history",JSON.stringify(lista.slice(0,8))); renderHistorico();
+  }catch(e){}
+}
+function renderHistorico(){
+  try{
+    var lista=JSON.parse(localStorage.getItem("nudefy_history")||"[]"); var ul=$("historyList");
+    if(!lista.length){ul.innerHTML="<li>Sem pedidos ainda.</li>";return}
+    ul.innerHTML=""; lista.forEach(function(it){
+      var li=document.createElement("li");
+      li.innerHTML="<span><strong>"+String(it.id).slice(0,12)+"</strong> • "+it.origem+"</span><span>"+it.status+" • "+new Date(it.quando).toLocaleString("pt-BR")+"</span>";
+      ul.appendChild(li);
+    });
+  }catch(e){}
+}
+renderHistorico();
+$("again").onclick=function(){
+  pedidoAtual=null; acessoAtual=null; monitoramentoPix=false;
+  if(temporizadorPix) clearTimeout(temporizadorPix);
+  $("result").style.display="none"; $("after").style.display="none";
+  $("panelUpload").style.display="block"; $("panelLink").style.display="block";
+  $("proc").style.display="none"; $("postUrl").value="";
+  setMsg("");
 };
 </script>
 </body>
